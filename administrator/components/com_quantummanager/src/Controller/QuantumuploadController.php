@@ -19,6 +19,24 @@ use Joomla\Component\QuantumManager\Administrator\Helper\QuantummanagerHelper;
 class QuantumuploadController extends BaseController
 {
 
+	public function execute($task)
+	{
+		try
+		{
+			return parent::execute($task);
+		}
+		catch (\Exception $exception)
+		{
+			$status = $exception->getCode();
+			$status = $status >= 400 && $status <= 599 ? $status : 500;
+			$this->app->setHeader('status', (string) $status, true);
+			$this->app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
+			QuantummanagerHelper::setHeadersNoCache();
+			echo json_encode(['error' => true, 'message' => $exception->getMessage()], JSON_INVALID_UTF8_SUBSTITUTE);
+			$this->app->close();
+		}
+	}
+
 	public function upload(): void
 	{
 		$data = $this->app->input->getArray();

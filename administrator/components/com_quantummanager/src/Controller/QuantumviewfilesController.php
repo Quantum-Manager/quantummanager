@@ -12,13 +12,30 @@ namespace Joomla\Component\QuantumManager\Administrator\Controller;
 
 defined('_JEXEC') or die;
 
-use Exception;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\Component\QuantumManager\Administrator\Filesystem\LocalFilesystem;
 use Joomla\Component\QuantumManager\Administrator\Helper\QuantummanagerHelper;
 
 class QuantumviewfilesController extends BaseController
 {
+
+	public function execute($task)
+	{
+		try
+		{
+			return parent::execute($task);
+		}
+		catch (\Exception $exception)
+		{
+			$status = $exception->getCode();
+			$status = $status >= 400 && $status <= 599 ? $status : 500;
+			$this->app->setHeader('status', (string) $status, true);
+			$this->app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
+			QuantummanagerHelper::setHeadersNoCache();
+			echo json_encode(['error' => true, 'message' => $exception->getMessage()], JSON_INVALID_UTF8_SUBSTITUTE);
+			$this->app->close();
+		}
+	}
 
 	public function createDirectory(): void
 	{
@@ -178,157 +195,122 @@ class QuantumviewfilesController extends BaseController
 
 	public function getParsePath(): void
 	{
-		try
+		$data = $this->app->input->getArray();
+
+		if (!isset($data['path'], $data['scope']))
 		{
-			$data = $this->app->input->getArray();
-
-			if (!isset($data['path'], $data['scope']))
-			{
-				$this->app->close();
-			}
-
-			$path  = $data['path'];
-			$scope = $data['scope'];
-			$host  = '';
-
-			if (isset($data['host']))
-			{
-				$host = $data['host'];
-			}
-
-			echo json_encode([
-				'path' => QuantummanagerHelper::preparePath($path, $host, $scope, true)
-			]);
-
-			QuantummanagerHelper::setHeadersNoCache();
 			$this->app->close();
 		}
-		catch (Exception $e)
+
+		$path  = $data['path'];
+		$scope = $data['scope'];
+		$host  = '';
+
+		if (isset($data['host']))
 		{
-			echo $e->getMessage();
+			$host = $data['host'];
 		}
+
+		echo json_encode([
+			'path' => QuantummanagerHelper::preparePath($path, $host, $scope, true)
+		]);
+
+		QuantummanagerHelper::setHeadersNoCache();
+		$this->app->close();
 	}
 
 	public function renameFile(): void
 	{
-		try
+		$data = $this->app->input->getArray();
+
+		if (!isset($data['path'], $data['scope'], $data['file'], $data['name']))
 		{
-			$data = $this->app->input->getArray();
-
-			if (!isset($data['path'], $data['scope'], $data['file'], $data['name']))
-			{
-				$this->app->close();
-			}
-
-			if (empty($data['path']) || empty($data['scope']) || empty($data['file']) || empty($data['name']))
-			{
-				$this->app->close();
-			}
-
-			$path  = $data['path'];
-			$scope = $data['scope'];
-			$file  = $data['file'];
-			$name  = $data['name'];
-
-			echo LocalFilesystem::renameFile($path, $scope, $file, $name);
-
-			QuantummanagerHelper::setHeadersNoCache();
 			$this->app->close();
 		}
-		catch (Exception $e)
+
+		if (empty($data['path']) || empty($data['scope']) || empty($data['file']) || empty($data['name']))
 		{
-			echo $e->getMessage();
+			$this->app->close();
 		}
+
+		$path  = $data['path'];
+		$scope = $data['scope'];
+		$file  = $data['file'];
+		$name  = $data['name'];
+
+		echo LocalFilesystem::renameFile($path, $scope, $file, $name);
+
+		QuantummanagerHelper::setHeadersNoCache();
+		$this->app->close();
 	}
 
 	public function renameDirectory(): void
 	{
-		try
+		$data = $this->app->input->getArray();
+
+		if (!isset($data['path'], $data['scope'], $data['oldName'], $data['name']))
 		{
-			$data = $this->app->input->getArray();
-
-			if (!isset($data['path'], $data['scope'], $data['oldName'], $data['name']))
-			{
-				$this->app->close();
-			}
-
-			if (empty($data['path']) || empty($data['scope']) || empty($data['oldName']) || empty($data['name']))
-			{
-				$this->app->close();
-			}
-
-			$path    = $data['path'];
-			$scope   = $data['scope'];
-			$oldName = $data['oldName'];
-			$name    = $data['name'];
-
-			echo LocalFilesystem::renameDirectory($path, $scope, $oldName, $name);
-
-			QuantummanagerHelper::setHeadersNoCache();
 			$this->app->close();
 		}
-		catch (Exception $e)
+
+		if (empty($data['path']) || empty($data['scope']) || empty($data['oldName']) || empty($data['name']))
 		{
-			echo $e->getMessage();
+			$this->app->close();
 		}
+
+		$path    = $data['path'];
+		$scope   = $data['scope'];
+		$oldName = $data['oldName'];
+		$name    = $data['name'];
+
+		echo LocalFilesystem::renameDirectory($path, $scope, $oldName, $name);
+
+		QuantummanagerHelper::setHeadersNoCache();
+		$this->app->close();
 	}
 
 	public function generatePreviewImage(): void
 	{
-		try
+		$data = $this->app->input->getArray();
+		$file = '';
+
+		if (!isset($data['path'], $data['scope']))
 		{
-			$data = $this->app->input->getArray();
-			$file = '';
-
-			if (!isset($data['path'], $data['scope']))
-			{
-				$this->app->close();
-			}
-
-			$path  = $data['path'];
-			$scope = $data['scope'];
-
-			if (isset($data['file']))
-			{
-				$file = $data['file'];
-			}
-
-			LocalFilesystem::generatePreviewImage($path, $scope, $file);
-
-			QuantummanagerHelper::setHeadersNoCache();
 			$this->app->close();
 		}
-		catch (Exception $e)
+
+		$path  = $data['path'];
+		$scope = $data['scope'];
+
+		if (isset($data['file']))
 		{
-			echo $e->getMessage();
+			$file = $data['file'];
 		}
+
+		LocalFilesystem::generatePreviewImage($path, $scope, $file);
+
+		QuantummanagerHelper::setHeadersNoCache();
+		$this->app->close();
 	}
 
 	public function createPreview(): void
 	{
-		try
+		$data = $this->app->input->getArray();
+
+		if (!isset($data['path'], $data['scope'], $data['list'], $data['preview']))
 		{
-			$data = $this->app->input->getArray();
-
-			if (!isset($data['path'], $data['scope'], $data['list'], $data['preview']))
-			{
-				$this->app->close();
-			}
-
-			$path    = $data['path'];
-			$scope   = $data['scope'];
-			$list    = json_decode($data['list'], true);
-			$preview = $data['preview'];
-
-			echo LocalFilesystem::createPreview($path, $scope, $list, $preview);
-
-			QuantummanagerHelper::setHeadersNoCache();
 			$this->app->close();
 		}
-		catch (Exception $e)
-		{
-			echo $e->getMessage();
-		}
+
+		$path    = $data['path'];
+		$scope   = $data['scope'];
+		$list    = json_decode($data['list'], true);
+		$preview = $data['preview'];
+
+		echo LocalFilesystem::createPreview($path, $scope, $list, $preview);
+
+		QuantummanagerHelper::setHeadersNoCache();
+		$this->app->close();
 	}
 
 }

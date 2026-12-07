@@ -18,14 +18,14 @@ use Joomla\Component\QuantumManager\Administrator\Helper\QuantummanagerHelper;
 $app    = Factory::getApplication();
 $folder = $app->input->get('folder', '', 'string');
 
-if (!empty($folder) && (str_starts_with($folder, 'images')))
+$app->getSession()->clear('quantummanagerroot');
+$app->getSession()->clear('quantummanagerrootcheck');
+
+if ($folder !== '')
 {
+	$folder = str_replace('\\', '/', trim($folder));
+	QuantummanagerHelper::checkPathWithinScope(JPATH_ROOT . '/' . $folder, JPATH_ROOT . '/images');
 	$app->getSession()->set('quantummanagerroot', $folder);
-}
-else
-{
-	$app->getSession()->clear('quantummanagerroot');
-	$app->getSession()->clear('quantummanagerrootcheck');
 }
 
 HTMLHelper::_('stylesheet', 'plg_system_quantummanagermedia/modal.css', [
