@@ -541,111 +541,99 @@ class LocalFilesystem
 
 	public static function getFiles(string $path, string $scopeName): string
 	{
-		try
+		$path = QuantummanagerHelper::preparePath($path, false, $scopeName);
+
+		$directory = JPATH_ROOT . DIRECTORY_SEPARATOR . $path;
+
+		if (!file_exists($directory))
 		{
-			$path = QuantummanagerHelper::preparePath($path, false, $scopeName);
-
-			$directory = JPATH_ROOT . DIRECTORY_SEPARATOR . $path;
-
-			if (!file_exists($directory))
-			{
-				return json_encode([
-					'error'   => '0',
-					'message' => 'folder not create',
-				]);
-			}
-
-			$filesOutput = [];
-			$files       = Folder::files($directory);
-			$directories = Folder::folders($directory);
-
-			if (!file_exists(JPATH_ROOT . DIRECTORY_SEPARATOR . 'cache/com_quantummanager'))
-			{
-				Folder::create(JPATH_ROOT . DIRECTORY_SEPARATOR . 'cache/com_quantummanager');
-			}
-
-			foreach ($files as $file)
-			{
-				if (is_link($directory . DIRECTORY_SEPARATOR . $file))
-				{
-					continue;
-				}
-
-				$fileParse = explode('.', $file);
-
-				if (count($fileParse) === 1)
-				{
-					continue;
-				}
-
-				$exs      = array_pop($fileParse);
-				$fileDate = filemtime($directory . DIRECTORY_SEPARATOR . $file);
-				$stat     = stat($directory . DIRECTORY_SEPARATOR . $file);
-
-				if (($stat !== false) && isset($stat['mtime']))
-				{
-					$fileDate = $stat['mtime'];
-				}
-
-				$fileMeta = [
-					'size'        => filesize($directory . DIRECTORY_SEPARATOR . $file),
-					'is_writable' => (int) is_writable($directory . DIRECTORY_SEPARATOR . $file),
-					'name'        => implode('.', $fileParse),
-					'exs'         => $exs,
-					'file'        => $file,
-					'fileP'       => '',
-					'dateC'       => $fileDate,
-					'dateM'       => $fileDate,
-				];
-
-				if (in_array(strtolower($exs), ['jpg', 'png', 'jpeg', 'gif', 'webp', 'svg']))
-				{
-					$cache_file      = static::getPreviewImageFromFile('administrator/cache/com_quantummanager/' . $path . '/' . $file);
-					$cache_file_full = Path::clean(JPATH_ROOT . DIRECTORY_SEPARATOR . $cache_file);
-
-					if (file_exists($cache_file_full))
-					{
-						$fileMeta['fileP'] = Uri::root(false) . $cache_file;
-					}
-					else
-					{
-						$fileMeta['fileP'] = 'index.php?option=com_quantummanager&task=quantumviewfiles.generatePreviewImage&scope=' . $scopeName . '&file=' . $file;
-					}
-				}
-
-				$filesOutput[] = $fileMeta;
-			}
-
-			$directoriesOutput = [];
-			foreach ($directories as $value)
-			{
-				if (is_link($directory . DIRECTORY_SEPARATOR . $value))
-				{
-					continue;
-				}
-
-				$directoriesOutput[] = [
-					'name'        => $value,
-					'is_writable' => (int) is_writable($directory . DIRECTORY_SEPARATOR . $value),
-					'is_empty'    => (int) static::dirIisEmpty($directory . DIRECTORY_SEPARATOR . $value)
-				];
-			}
-
 			return json_encode([
-				'files'       => $filesOutput,
-				'directories' => $directoriesOutput
+				'error'   => '0',
+				'message' => 'folder not create',
 			]);
-
 		}
-		catch (Exception $exception)
+
+		$filesOutput = [];
+		$files       = Folder::files($directory);
+		$directories = Folder::folders($directory);
+
+		if (!file_exists(JPATH_ROOT . DIRECTORY_SEPARATOR . 'cache/com_quantummanager'))
 		{
-			echo $exception->getMessage();
+			Folder::create(JPATH_ROOT . DIRECTORY_SEPARATOR . 'cache/com_quantummanager');
+		}
+
+		foreach ($files as $file)
+		{
+			if (is_link($directory . DIRECTORY_SEPARATOR . $file))
+			{
+				continue;
+			}
+
+			$fileParse = explode('.', $file);
+
+			if (count($fileParse) === 1)
+			{
+				continue;
+			}
+
+			$exs      = array_pop($fileParse);
+			$fileDate = filemtime($directory . DIRECTORY_SEPARATOR . $file);
+			$stat     = stat($directory . DIRECTORY_SEPARATOR . $file);
+
+			if (($stat !== false) && isset($stat['mtime']))
+			{
+				$fileDate = $stat['mtime'];
+			}
+
+			$fileMeta = [
+				'size'        => filesize($directory . DIRECTORY_SEPARATOR . $file),
+				'is_writable' => (int) is_writable($directory . DIRECTORY_SEPARATOR . $file),
+				'name'        => implode('.', $fileParse),
+				'exs'         => $exs,
+				'file'        => $file,
+				'fileP'       => '',
+				'dateC'       => $fileDate,
+				'dateM'       => $fileDate,
+			];
+
+			if (in_array(strtolower($exs), ['jpg', 'png', 'jpeg', 'gif', 'webp', 'svg']))
+			{
+				$cache_file      = static::getPreviewImageFromFile('administrator/cache/com_quantummanager/' . $path . '/' . $file);
+				$cache_file_full = Path::clean(JPATH_ROOT . DIRECTORY_SEPARATOR . $cache_file);
+
+				if (file_exists($cache_file_full))
+				{
+					$fileMeta['fileP'] = Uri::root(false) . $cache_file;
+				}
+				else
+				{
+					$fileMeta['fileP'] = 'index.php?option=com_quantummanager&task=quantumviewfiles.generatePreviewImage&scope=' . $scopeName . '&file=' . $file;
+				}
+			}
+
+			$filesOutput[] = $fileMeta;
+		}
+
+		$directoriesOutput = [];
+		foreach ($directories as $value)
+		{
+			if (is_link($directory . DIRECTORY_SEPARATOR . $value))
+			{
+				continue;
+			}
+
+			$directoriesOutput[] = [
+				'name'        => $value,
+				'is_writable' => (int) is_writable($directory . DIRECTORY_SEPARATOR . $value),
+				'is_empty'    => (int) static::dirIisEmpty($directory . DIRECTORY_SEPARATOR . $value)
+			];
 		}
 
 		return json_encode([
-			'error'   => '0',
-			'message' => 'folder not create',
+			'files'       => $filesOutput,
+			'directories' => $directoriesOutput
 		]);
+
 	}
 
 	public static function getPreviewImageFromFile(string $file): string
@@ -1013,11 +1001,18 @@ class LocalFilesystem
 					}
 				}
 
+				$originalresize = (int) QuantummanagerHelper::getParamsComponentValue('originalresize', 0);
+
+				if ($originalresize)
+				{
+					QuantummanagerHelper::checkFileName('_original', $path);
+					QuantummanagerHelper::checkFileName($uploadedFileName, $path . DIRECTORY_SEPARATOR . '_original');
+				}
+
 				if (File::upload($file['tmp_name'], $path . DIRECTORY_SEPARATOR . $uploadedFileName))
 				{
 					QuantummanagerHelper::filterFile($path . DIRECTORY_SEPARATOR . $uploadedFileName);
 					$output['name'] = $uploadedFileName;
-					$originalresize = (int) QuantummanagerHelper::getParamsComponentValue('originalresize', 0);
 
 					if ($originalresize)
 					{
@@ -1042,146 +1037,137 @@ class LocalFilesystem
 
 	public static function upload(): string
 	{
-		try
+
+		$actions = QuantummanagerHelper::getActions();
+
+		if (!$actions->get('core.create'))
 		{
+			return json_encode(['fail']);
+		}
 
-			$actions = QuantummanagerHelper::getActions();
+		$output         = [];
+		$app            = Factory::getApplication();
+		$data           = $app->getInput()->getArray();
+		$file           = $app->getInput()->files->get('file', null, 'raw');
+		$contentcheck   = (int) QuantummanagerHelper::getParamsComponentValue('contentcheck', 1);
+		$optionsForSafe = [
+			'forbidden_extensions' => QuantummanagerHelper::$forbiddenExtensions,
+		];
 
-			if (!$actions->get('core.create'))
-			{
-				return json_encode(['fail']);
-			}
+		if (!$contentcheck)
+		{
+			$optionsForSafe['php_ext_content_extensions'] = ['null'];
+		}
 
-			$output         = [];
-			$app            = Factory::getApplication();
-			$data           = $app->getInput()->getArray();
-			$file           = $app->getInput()->files->get('file', null, 'raw');
-			$contentcheck   = (int) QuantummanagerHelper::getParamsComponentValue('contentcheck', 1);
-			$optionsForSafe = [
-				'forbidden_extensions' => QuantummanagerHelper::$forbiddenExtensions,
-			];
-
-			if (!$contentcheck)
-			{
-				$optionsForSafe['php_ext_content_extensions'] = ['null'];
-			}
-
-			if ($file === null || !isset($file['name']))
-			{
-				$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_FILE_NOTFOUND');
-
-				return json_encode($output);
-			}
-
-			if (!QuantummanagerHelper::isSafeFile($file, $optionsForSafe))
-			{
-				$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_PARTIAL_UPLOAD');
-
-				return json_encode($output);
-			}
-
-			if ($file['error'] == 4)
-			{
-				$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_PARTIAL_UPLOAD');
-
-				return json_encode($output);
-			}
-
-			if ($file['error'])
-			{
-
-				switch ($file['error'])
-				{
-					case 1:
-						$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_FILE_TO_LARGE_THAN_PHP_INI_ALLOWS');
-						break;
-
-					case 2:
-						$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_FILE_TO_LARGE_THAN_HTML_FORM_ALLOWS');
-						break;
-
-					case 3:
-						$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_PARTIAL_UPLOAD');
-				}
-			}
-			else
-			{
-				$nameSplit       = explode('.', $file['name']);
-				$nameExs         = QuantummanagerHelper::prepareFileExs(array_pop($nameSplit));
-				$nameForSafe     = QuantummanagerHelper::prepareFileName(implode('.', $nameSplit));
-				$maxSizeFileName = (int) QuantummanagerHelper::getParamsComponentValue('maxsizefilename', 63);
-
-				if (mb_strlen($nameForSafe) > $maxSizeFileName && $maxSizeFileName > 0)
-				{
-					$nameSafe = mb_substr($nameForSafe, 0, $maxSizeFileName) . '_p' . mt_rand(11111, 99999);
-				}
-				else
-				{
-					$nameSafe = $nameForSafe . ((int) QuantummanagerHelper::getParamsComponentValue('postfix', 0) ? ('_p' . mt_rand(11111, 99999)) : '');
-				}
-
-				if ((int) QuantummanagerHelper::getParamsComponentValue('hashname', 0))
-				{
-					$nameSafe = md5($nameSafe);
-				}
-
-				$uploadedFileName = $nameSafe . '.' . $nameExs;
-				$type             = preg_replace("/\/.*?$/isu", '', $file['type']);
-				$data['name']     = isset($data['name']) ? $data['name'] : '';
-				$path_source      = QuantummanagerHelper::preparePathRoot($data['path'], $data['scope']);
-				$path             = JPATH_ROOT . DIRECTORY_SEPARATOR . QuantummanagerHelper::preparePath($data['path'], false, $data['scope']);
-
-				QuantummanagerHelper::checkFileName($uploadedFileName, $path);
-
-				if (!QuantummanagerHelper::checkFile($file['name'], $file['type']))
-				{
-					$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_UPLOAD_ACCESS') . ': ' . (empty($file['type']) ? Text::_('COM_QUANTUMMANAGER_EMPTY_MIMETYPE') : $file['type']);
-
-					return json_encode($output);
-				}
-
-				if (!file_exists($path))
-				{
-					Folder::create($path);
-				}
-
-				if (File::upload($file['tmp_name'], $path . DIRECTORY_SEPARATOR . $uploadedFileName))
-				{
-					QuantummanagerHelper::filterFile($path . DIRECTORY_SEPARATOR . $uploadedFileName);
-
-					$output['name'] = $uploadedFileName;
-
-					if ($type === 'image')
-					{
-						$image = new ImageHelper;
-						$image->afterUpload($path_source, $path . DIRECTORY_SEPARATOR . $uploadedFileName, ['rotateExif' => 1]);
-					}
-
-					Factory::getApplication()
-						->getDispatcher()
-						->dispatch(
-							'onQuantumManagerAfterUpload',
-							new Event('onQuantumManagerAfterUpload', [
-								$path . DIRECTORY_SEPARATOR . $uploadedFileName,
-								$path,
-								$uploadedFileName,
-								$data['scope'],
-								$data['path']
-							])
-						);
-				}
-
-			}
-
+		if ($file === null || !isset($file['name']))
+		{
+			$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_FILE_NOTFOUND');
 
 			return json_encode($output);
 		}
-		catch (Exception $e)
+
+		if (!QuantummanagerHelper::isSafeFile($file, $optionsForSafe))
 		{
-			echo $e->getMessage();
+			$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_PARTIAL_UPLOAD');
+
+			return json_encode($output);
 		}
 
-		return json_encode(['fail']);
+		if ($file['error'] == 4)
+		{
+			$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_PARTIAL_UPLOAD');
+
+			return json_encode($output);
+		}
+
+		if ($file['error'])
+		{
+
+			switch ($file['error'])
+			{
+				case 1:
+					$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_FILE_TO_LARGE_THAN_PHP_INI_ALLOWS');
+					break;
+
+				case 2:
+					$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_FILE_TO_LARGE_THAN_HTML_FORM_ALLOWS');
+					break;
+
+				case 3:
+					$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_PARTIAL_UPLOAD');
+			}
+		}
+		else
+		{
+			$nameSplit       = explode('.', $file['name']);
+			$nameExs         = QuantummanagerHelper::prepareFileExs(array_pop($nameSplit));
+			$nameForSafe     = QuantummanagerHelper::prepareFileName(implode('.', $nameSplit));
+			$maxSizeFileName = (int) QuantummanagerHelper::getParamsComponentValue('maxsizefilename', 63);
+
+			if (mb_strlen($nameForSafe) > $maxSizeFileName && $maxSizeFileName > 0)
+			{
+				$nameSafe = mb_substr($nameForSafe, 0, $maxSizeFileName) . '_p' . mt_rand(11111, 99999);
+			}
+			else
+			{
+				$nameSafe = $nameForSafe . ((int) QuantummanagerHelper::getParamsComponentValue('postfix', 0) ? ('_p' . mt_rand(11111, 99999)) : '');
+			}
+
+			if ((int) QuantummanagerHelper::getParamsComponentValue('hashname', 0))
+			{
+				$nameSafe = md5($nameSafe);
+			}
+
+			$uploadedFileName = $nameSafe . '.' . $nameExs;
+			$type             = preg_replace("/\/.*?$/isu", '', $file['type']);
+			$data['name']     = isset($data['name']) ? $data['name'] : '';
+			$path_source      = QuantummanagerHelper::preparePathRoot($data['path'], $data['scope']);
+			$path             = JPATH_ROOT . DIRECTORY_SEPARATOR . QuantummanagerHelper::preparePath($data['path'], false, $data['scope']);
+
+			QuantummanagerHelper::checkFileName($uploadedFileName, $path);
+
+			if (!QuantummanagerHelper::checkFile($file['name'], $file['type']))
+			{
+				$output['error'] = Text::_('COM_QUANTUMMANAGER_ERROR_UPLOAD_ACCESS') . ': ' . (empty($file['type']) ? Text::_('COM_QUANTUMMANAGER_EMPTY_MIMETYPE') : $file['type']);
+
+				return json_encode($output);
+			}
+
+			if (!file_exists($path))
+			{
+				Folder::create($path);
+			}
+
+			if (File::upload($file['tmp_name'], $path . DIRECTORY_SEPARATOR . $uploadedFileName))
+			{
+				QuantummanagerHelper::filterFile($path . DIRECTORY_SEPARATOR . $uploadedFileName);
+
+				$output['name'] = $uploadedFileName;
+
+				if ($type === 'image')
+				{
+					$image = new ImageHelper;
+					$image->afterUpload($path_source, $path . DIRECTORY_SEPARATOR . $uploadedFileName, ['rotateExif' => 1]);
+				}
+
+				Factory::getApplication()
+					->getDispatcher()
+					->dispatch(
+						'onQuantumManagerAfterUpload',
+						new Event('onQuantumManagerAfterUpload', [
+							$path . DIRECTORY_SEPARATOR . $uploadedFileName,
+							$path,
+							$uploadedFileName,
+							$data['scope'],
+							$data['path']
+						])
+					);
+			}
+
+		}
+
+
+		return json_encode($output);
 	}
 
 	public static function generatePreviewImage(string $path, string $scope, string $file): void
@@ -1220,19 +1206,19 @@ class LocalFilesystem
 		{
 
 			$directory   = JPATH_ROOT . DIRECTORY_SEPARATOR . $path;
-			$manager     = Manager::getInstance();
 			$cacheSource = JPATH_ROOT . DIRECTORY_SEPARATOR . 'administrator/cache/com_quantummanager';
-			$cache       = $cacheSource;
-			$pathArr     = explode('/', $path);
+			$cache       = $cacheSource . DIRECTORY_SEPARATOR . $path;
 
-			foreach ($pathArr as $iValue)
+			QuantummanagerHelper::checkPathWithinScope($cacheSource, JPATH_ADMINISTRATOR . DIRECTORY_SEPARATOR . 'cache');
+			QuantummanagerHelper::checkPathWithinScope($cache, $cacheSource);
+			QuantummanagerHelper::checkFileName($file, $cache);
+
+			if (!is_dir($cache))
 			{
-				$cache .= DIRECTORY_SEPARATOR . $iValue;
-				if (!file_exists($cache))
-				{
-					Folder::create($cache);
-				}
+				Folder::create($cache);
 			}
+
+			$manager = Manager::getInstance();
 
 			if (!file_exists($cache . DIRECTORY_SEPARATOR . $file))
 			{
@@ -1253,20 +1239,20 @@ class LocalFilesystem
 		{
 
 			$directory   = JPATH_ROOT . DIRECTORY_SEPARATOR . $path;
-			$manager     = Manager::getInstance();
 			$cacheSource = JPATH_ROOT . DIRECTORY_SEPARATOR . 'administrator/cache/com_quantummanager';
-			$cache       = $cacheSource;
-			$pathArr     = explode('/', $path);
+			$cache       = $cacheSource . DIRECTORY_SEPARATOR . $path;
 			$newFile     = implode('.', $splitFile) . '.jpg';
 
-			foreach ($pathArr as $iValue)
+			QuantummanagerHelper::checkPathWithinScope($cacheSource, JPATH_ADMINISTRATOR . DIRECTORY_SEPARATOR . 'cache');
+			QuantummanagerHelper::checkPathWithinScope($cache, $cacheSource);
+			QuantummanagerHelper::checkFileName($newFile, $cache);
+
+			if (!is_dir($cache))
 			{
-				$cache .= DIRECTORY_SEPARATOR . $iValue;
-				if (!file_exists($cache))
-				{
-					Folder::create($cache);
-				}
+				Folder::create($cache);
 			}
+
+			$manager = Manager::getInstance();
 
 			if (!file_exists($cache . DIRECTORY_SEPARATOR . $newFile))
 			{
@@ -1292,17 +1278,16 @@ class LocalFilesystem
 
 			$directory   = JPATH_ROOT . DIRECTORY_SEPARATOR . $path;
 			$cacheSource = JPATH_ROOT . DIRECTORY_SEPARATOR . 'administrator/cache/com_quantummanager';
-			$cache       = $cacheSource;
-			$pathArr     = explode('/', $path);
+			$cache       = $cacheSource . DIRECTORY_SEPARATOR . $path;
 			$newFile     = implode('.', $splitFile) . '.svg';
 
-			foreach ($pathArr as $iValue)
+			QuantummanagerHelper::checkPathWithinScope($cacheSource, JPATH_ADMINISTRATOR . DIRECTORY_SEPARATOR . 'cache');
+			QuantummanagerHelper::checkPathWithinScope($cache, $cacheSource);
+			QuantummanagerHelper::checkFileName($newFile, $cache);
+
+			if (!is_dir($cache))
 			{
-				$cache .= DIRECTORY_SEPARATOR . $iValue;
-				if (!file_exists($cache))
-				{
-					Folder::create($cache);
-				}
+				Folder::create($cache);
 			}
 
 			if (!file_exists($cache . DIRECTORY_SEPARATOR . $newFile))
@@ -1382,19 +1367,28 @@ class LocalFilesystem
 			$splitName = explode('.', $file);
 			$exs       = array_pop($splitName);
 
+			$directory = JPATH_ROOT . DIRECTORY_SEPARATOR . $path;
+
 			if ((int) QuantummanagerHelper::getParamsComponentValue('previewsfolder', 1))
 			{
-				$pathFileTo = JPATH_ROOT . DIRECTORY_SEPARATOR . $path . DIRECTORY_SEPARATOR . '_thumb';
-				Folder::create($pathFileTo);
-				$fileName   = implode('.', $splitName) . '_' . (int) $previewSelect['width'] . '_' . (int) $previewSelect['height'] . '.' . $exs;
-				$pathFileTo .= DIRECTORY_SEPARATOR . $fileName;
+				QuantummanagerHelper::checkFileName('_thumb', $directory);
+				$previewDirectory = $directory . DIRECTORY_SEPARATOR . '_thumb';
+				$fileName = implode('.', $splitName) . '_' . (int) $previewSelect['width'] . '_' . (int) $previewSelect['height'] . '.' . $exs;
 			}
 			else
 			{
-				$pathFileTo = JPATH_ROOT . DIRECTORY_SEPARATOR . $path . DIRECTORY_SEPARATOR;
-				$fileName   = 'thumb_' . implode('.', $splitName) . '_' . (int) $previewSelect['width'] . '_' . (int) $previewSelect['height'] . '.' . $exs;
-				$pathFileTo .= $fileName;
+				$previewDirectory = $directory;
+				$fileName = 'thumb_' . implode('.', $splitName) . '_' . (int) $previewSelect['width'] . '_' . (int) $previewSelect['height'] . '.' . $exs;
 			}
+
+			QuantummanagerHelper::checkFileName($fileName, $previewDirectory);
+
+			if (!is_dir($previewDirectory))
+			{
+				Folder::create($previewDirectory);
+			}
+
+			$pathFileTo = $previewDirectory . DIRECTORY_SEPARATOR . $fileName;
 
 			$output[] = ['name' => $fileName];
 

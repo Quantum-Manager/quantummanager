@@ -128,29 +128,25 @@ class ImageHelper
 
 	public function originalSave(string $fileSource): void
 	{
-		try
+		$directory = dirname($fileSource);
+		$file = basename($fileSource);
+		$pathSave = $directory . DIRECTORY_SEPARATOR . '_original';
+
+		QuantummanagerHelper::checkFileName($file, $directory);
+		QuantummanagerHelper::checkFileName('_original', $directory);
+		QuantummanagerHelper::checkFileName($file, $pathSave);
+
+		if (!file_exists($pathSave))
 		{
-			$path     = explode(DIRECTORY_SEPARATOR, $fileSource);
-			$file     = array_pop($path);
-			$pathSave = implode(DIRECTORY_SEPARATOR, $path) . DIRECTORY_SEPARATOR . '_original';
-
-			if (!file_exists($pathSave))
-			{
-				Folder::create($pathSave);
-			}
-
-			if (!file_exists($pathSave . DIRECTORY_SEPARATOR . $file))
-			{
-				File::copy($fileSource, $pathSave . DIRECTORY_SEPARATOR . $file);
-			}
-
+			Folder::create($pathSave);
 		}
-		catch (Exception $e)
+
+		if (!file_exists($pathSave . DIRECTORY_SEPARATOR . $file))
 		{
-			echo $e->getMessage();
+			File::copy($fileSource, $pathSave . DIRECTORY_SEPARATOR . $file);
 		}
 	}
-  
+
 	public function bestFit(string $file, ?int $widthFit = null, ?int $heightFit = null): void
 	{
 		list($width, $height, $type, $attr) = getimagesize($file);
@@ -505,18 +501,14 @@ class ImageHelper
 
 	public function reloadCache(string $file): void
 	{
-		try
+		$cacheSource = JPATH_ROOT . DIRECTORY_SEPARATOR . 'administrator/cache/com_quantummanager';
+		$cache = $cacheSource . DIRECTORY_SEPARATOR . str_replace(JPATH_SITE . DIRECTORY_SEPARATOR, '', $file);
+		QuantummanagerHelper::checkPathWithinScope($cacheSource, JPATH_ADMINISTRATOR . DIRECTORY_SEPARATOR . 'cache');
+		QuantummanagerHelper::checkPathWithinScope($cache, $cacheSource);
+
+		if (file_exists($cache))
 		{
-			$cacheSource = JPATH_ROOT . DIRECTORY_SEPARATOR . 'administrator/cache/com_quantummanager';
-			$cache       = $cacheSource . DIRECTORY_SEPARATOR . str_replace(JPATH_SITE . DIRECTORY_SEPARATOR, '', $file);
-			if (file_exists($cache))
-			{
-				File::delete($cache);
-			}
-		}
-		catch (Exception $e)
-		{
-			echo $e->getMessage();
+			File::delete($cache);
 		}
 	}
 
