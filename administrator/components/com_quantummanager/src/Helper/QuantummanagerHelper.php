@@ -311,7 +311,7 @@ class QuantummanagerHelper
 		return $path === '' ? '' : Path::clean($path, $pathUnix ? '/' : DIRECTORY_SEPARATOR);
 	}
 
-	public static function preparePath(string $path, bool $host = false, string $scopeName = '', bool $pathUnix = false): string
+	public static function preparePath(string $path, bool $host = false, string $scopeName = '', bool $pathUnix = false, bool $createDirectory = true): string
 	{
 		$path = self::preparePathRoot($path, $scopeName, true);
 		$pathConfig = self::preparePathRoot('root', $scopeName, true);
@@ -404,7 +404,7 @@ class QuantummanagerHelper
 
 		self::checkPathWithinScope(JPATH_ROOT . '/' . $path, JPATH_ROOT . '/' . $pathConfigParse);
 
-		if (!is_dir(JPATH_ROOT . '/' . $path))
+		if ($createDirectory && !is_dir(JPATH_ROOT . '/' . $path))
 		{
 			Folder::create(JPATH_ROOT . '/' . $path);
 		}
