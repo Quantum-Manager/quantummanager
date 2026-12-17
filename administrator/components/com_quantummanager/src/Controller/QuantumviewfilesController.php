@@ -212,7 +212,7 @@ class QuantumviewfilesController extends BaseController
 		}
 
 		echo json_encode([
-			'path' => QuantummanagerHelper::preparePath($path, $host, $scope, true)
+			'path' => QuantummanagerHelper::preparePath($path, $host, $scope, true, false)
 		]);
 
 		QuantummanagerHelper::setHeadersNoCache();
