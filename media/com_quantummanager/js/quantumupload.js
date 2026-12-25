@@ -188,9 +188,12 @@ window.Qantumupload = function (Filemanager, UploadElement, options) {
 
             let self = this;
             let fm = Filemanager;
-            let url = QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumupload.upload&path=" + encodeURIComponent(Filemanager.data.path) + "&scope=" + encodeURIComponent(Filemanager.data.scope));
+            let url = QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumupload.upload");
             let xhr = new XMLHttpRequest();
-            let formData = new FormData();
+            let formData = QuantumUtils.taskFormData({
+                path: Filemanager.data.path,
+                scope: Filemanager.data.scope
+            });
             xhr.open('POST', url, true);
             xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
 

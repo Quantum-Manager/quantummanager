@@ -104,7 +104,7 @@ window.QuantumManagerInit = function(container) {
             QuantumUtils.replaceImgToSvg('.quantummanager-jedreview');
             helpButtonClose.addEventListener('click', function (ev) {
                 quantummanagerHelp.remove();
-                QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantummanager.hideJedReview"));
+                QuantumUtils.postTask('quantummanager.hideJedReview');
                 ev.preventDefault();
             });
         }

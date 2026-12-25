@@ -80,7 +80,7 @@ class QuantumtreecatalogsField extends QuantumbaseField
 			]);
 
 			HTMLHelper::_('script', 'com_quantummanager/quantumtreecatalogs.js', [
-				'version'  => filemtime(__FILE__),
+				'version'  => filemtime(JPATH_ROOT . '/media/com_quantummanager/js/quantumtreecatalogs.js'),
 				'relative' => true
 			]);
 

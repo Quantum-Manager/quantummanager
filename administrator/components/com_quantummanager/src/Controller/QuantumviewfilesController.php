@@ -39,7 +39,9 @@ class QuantumviewfilesController extends BaseController
 
 	public function createDirectory(): void
 	{
-		$data = $this->app->input->getArray();
+		QuantummanagerHelper::requireWriteAccess('core.create');
+
+		$data = $this->app->getInput()->post->getArray();
 
 		if (!isset($data['path'], $data['name'], $data['scope']))
 		{
@@ -91,7 +93,9 @@ class QuantumviewfilesController extends BaseController
 
 	public function watermark(): void
 	{
-		$data = $this->app->input->getArray();
+		QuantummanagerHelper::requireWriteAccess('core.edit');
+
+		$data = $this->app->getInput()->post->getArray();
 
 		if (!isset($data['path'], $data['scope']))
 		{
@@ -113,7 +117,9 @@ class QuantumviewfilesController extends BaseController
 
 	public function duplicate(): void
 	{
-		$data = $this->app->input->getArray();
+		QuantummanagerHelper::requireWriteAccess('core.edit');
+
+		$data = $this->app->getInput()->post->getArray();
 
 		if (!isset(
 			$data['path'],
@@ -141,7 +147,9 @@ class QuantumviewfilesController extends BaseController
 
 	public function paste(): void
 	{
-		$data = $this->app->input->getArray();
+		QuantummanagerHelper::requireWriteAccess('core.edit');
+
+		$data = $this->app->getInput()->post->getArray();
 
 		if (!isset(
 			$data['pathFrom'],
@@ -175,7 +183,9 @@ class QuantumviewfilesController extends BaseController
 
 	public function delete(): void
 	{
-		$data = $this->app->input->getArray();
+		QuantummanagerHelper::requireWriteAccess('core.delete');
+
+		$data = $this->app->getInput()->post->getArray();
 
 		if (!isset($data['path'], $data['list'], $data['scope']))
 		{
@@ -221,7 +231,9 @@ class QuantumviewfilesController extends BaseController
 
 	public function renameFile(): void
 	{
-		$data = $this->app->input->getArray();
+		QuantummanagerHelper::requireWriteAccess('core.edit');
+
+		$data = $this->app->getInput()->post->getArray();
 
 		if (!isset($data['path'], $data['scope'], $data['file'], $data['name']))
 		{
@@ -246,7 +258,9 @@ class QuantumviewfilesController extends BaseController
 
 	public function renameDirectory(): void
 	{
-		$data = $this->app->input->getArray();
+		QuantummanagerHelper::requireWriteAccess('core.edit');
+
+		$data = $this->app->getInput()->post->getArray();
 
 		if (!isset($data['path'], $data['scope'], $data['oldName'], $data['name']))
 		{
@@ -295,7 +309,9 @@ class QuantumviewfilesController extends BaseController
 
 	public function createPreview(): void
 	{
-		$data = $this->app->input->getArray();
+		QuantummanagerHelper::requireWriteAccess('core.edit');
+
+		$data = $this->app->getInput()->post->getArray();
 
 		if (!isset($data['path'], $data['scope'], $data['list'], $data['preview']))
 		{

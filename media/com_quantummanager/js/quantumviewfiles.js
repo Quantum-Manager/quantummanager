@@ -53,9 +53,11 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
             icon: QuantumUtils.getFullUrl('/media/com_quantummanager/images/icons/action/folder-symbol.svg'),
             onClick: function () {
                 QuantumUtils.prompt(QuantumviewfilesLang.directoryName, '', function (nameDirectory) {
-                    QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.createDirectory&path=" + encodeURIComponent(Filemanager.data.path)
-                        + '&name=' + encodeURIComponent(nameDirectory)
-                        + "&scope=" + encodeURIComponent(Filemanager.data.scope))).done(function (response) {
+                    QuantumUtils.postTask('quantumviewfiles.createDirectory', {
+                        path: Filemanager.data.path,
+                        name: nameDirectory,
+                        scope: Filemanager.data.scope
+                    }).done(function (response) {
                         Filemanager.events.trigger('reloadPaths', Filemanager);
                     });
                 });
@@ -76,14 +78,14 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
                     return;
                 }
 
-                QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.paste" +
-                    '&pathFrom=' + encodeURIComponent(self.bufferFromPath) +
-                    '&pathTo=' + encodeURIComponent(Filemanager.data.path) +
-                    '&list=' + encodeURIComponent(JSON.stringify(self.buffer)) +
-                    "&scopeFrom=" + encodeURIComponent(self.bufferFromScope) +
-                    "&scopeTo=" + encodeURIComponent(Filemanager.data.scope) +
-                    "&cut=" + encodeURIComponent(self.bufferCut))
-                ).done(function (response) {
+                QuantumUtils.postTask('quantumviewfiles.paste', {
+                    pathFrom: self.bufferFromPath,
+                    pathTo: Filemanager.data.path,
+                    list: JSON.stringify(self.buffer),
+                    scopeFrom: self.bufferFromScope,
+                    scopeTo: Filemanager.data.scope,
+                    cut: self.bufferCut
+                }).done(function (response) {
                     Filemanager.events.trigger('reloadPaths', Filemanager);
 
                     self.bufferCut = false;
@@ -106,7 +108,12 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
                 let name = self.directoryContext.querySelector('.directory-name').innerHTML;
 
                 QuantumUtils.prompt(QuantumviewfilesLang.directoryName, name, function (result) {
-                    QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.renameDirectory&path=" + encodeURIComponent(Filemanager.data.path) + '&oldName=' + encodeURIComponent(name) + '&name=' + encodeURIComponent(result) + '&scope=' + encodeURIComponent(Filemanager.data.scope) + '&v=' + QuantumUtils.randomInteger(111111, 999999))).done(function (response) {
+                    QuantumUtils.postTask('quantumviewfiles.renameDirectory', {
+                        path: Filemanager.data.path,
+                        oldName: name,
+                        name: result,
+                        scope: Filemanager.data.scope
+                    }).done(function (response) {
                         response = JSON.parse(response);
                         if (response.status === undefined) {
                             return;
@@ -141,10 +148,11 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
                     }
                 }
 
-                QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.duplicate&path=" + encodeURIComponent(Filemanager.data.path)
-                    + '&scope=' + encodeURIComponent(Filemanager.data.scope)
-                    + '&list=' + JSON.stringify(objectsPush)
-                    + '&v=' + QuantumUtils.randomInteger(111111, 999999))).done(function (response) {
+                QuantumUtils.postTask('quantumviewfiles.duplicate', {
+                    path: Filemanager.data.path,
+                    scope: Filemanager.data.scope,
+                    list: JSON.stringify(objectsPush)
+                }).done(function (response) {
 
                     Filemanager.events.trigger('reloadPaths', Filemanager);
 
@@ -247,7 +255,11 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
                 }
 
                 QuantumUtils.confirm(QuantumviewfilesLang.contextDelete + nameFile + '?', function (result) {
-                    QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.delete&path=" + encodeURIComponent(Filemanager.data.path) + '&scope=' + encodeURIComponent(Filemanager.data.scope) + '&list=' + encodeURIComponent(JSON.stringify(objectsPush)))).done(function (response) {
+                    QuantumUtils.postTask('quantumviewfiles.delete', {
+                        path: Filemanager.data.path,
+                        scope: Filemanager.data.scope,
+                        list: JSON.stringify(objectsPush)
+                    }).done(function (response) {
                         Filemanager.events.trigger('reloadPaths', Filemanager);
                     });
                 }, function () {
@@ -290,7 +302,12 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
             onClick: function () {
 
                 QuantumUtils.prompt(QuantumviewfilesLang.fileName, self.fileContext.getAttribute('data-name'), function (result) {
-                    QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.renameFile&path=" + encodeURIComponent(Filemanager.data.path) + '&file=' + encodeURIComponent(self.fileContext.getAttribute('data-file')) + '&name=' + encodeURIComponent(result) + '&scope=' + encodeURIComponent(Filemanager.data.scope) + '&v=' + QuantumUtils.randomInteger(111111, 999999))).done(function (response) {
+                    QuantumUtils.postTask('quantumviewfiles.renameFile', {
+                        path: Filemanager.data.path,
+                        file: self.fileContext.getAttribute('data-file'),
+                        name: result,
+                        scope: Filemanager.data.scope
+                    }).done(function (response) {
                         response = JSON.parse(response);
                         if (response.status === undefined) {
                             return;
@@ -325,10 +342,11 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
                     }
                 }
 
-                QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.duplicate&path=" + encodeURIComponent(Filemanager.data.path)
-                    + '&scope=' + encodeURIComponent(Filemanager.data.scope)
-                    + '&list=' + JSON.stringify(objectsPush)
-                    + '&v=' + QuantumUtils.randomInteger(111111, 999999))).done(function (response) {
+                QuantumUtils.postTask('quantumviewfiles.duplicate', {
+                    path: Filemanager.data.path,
+                    scope: Filemanager.data.scope,
+                    list: JSON.stringify(objectsPush)
+                }).done(function (response) {
 
                     Filemanager.events.trigger('reloadPaths', Filemanager);
 
@@ -457,7 +475,11 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
                 }
 
                 QuantumUtils.confirm(QuantumviewfilesLang.contextDelete + nameFile + '?', function (result) {
-                    QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.delete&path=" + encodeURIComponent(Filemanager.data.path) + '&scope=' + encodeURIComponent(Filemanager.data.scope) + '&list=' + encodeURIComponent(JSON.stringify(objectsPush)))).done(function (response) {
+                    QuantumUtils.postTask('quantumviewfiles.delete', {
+                        path: Filemanager.data.path,
+                        scope: Filemanager.data.scope,
+                        list: JSON.stringify(objectsPush)
+                    }).done(function (response) {
                         Filemanager.events.trigger('reloadPaths', Filemanager);
                     });
                 }, function () {
@@ -683,7 +705,11 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
                 {},
                 function (ev) {
                     QuantumUtils.prompt(QuantumviewfilesLang.directoryName, '', function (nameDirectory) {
-                        QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.createDirectory&path=" + encodeURIComponent(Filemanager.data.path) + '&name=' + encodeURIComponent(nameDirectory) + "&scope=" + encodeURIComponent(Filemanager.data.scope))).done(function (response) {
+                        QuantumUtils.postTask('quantumviewfiles.createDirectory', {
+                            path: Filemanager.data.path,
+                            name: nameDirectory,
+                            scope: Filemanager.data.scope
+                        }).done(function (response) {
                             Filemanager.events.trigger('reloadPaths', Filemanager);
                         });
                     });
@@ -733,7 +759,11 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
 
                     QuantumUtils.confirm(alert, function (result) {
 
-                        QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.delete&path=" + encodeURIComponent(Filemanager.data.path) + '&list=' + encodeURIComponent(JSON.stringify(files)) + "&scope=" + encodeURIComponent(Filemanager.data.scope))).done(function (response) {
+                        QuantumUtils.postTask('quantumviewfiles.delete', {
+                            path: Filemanager.data.path,
+                            list: JSON.stringify(files),
+                            scope: Filemanager.data.scope
+                        }).done(function (response) {
                             Filemanager.events.trigger('reloadPaths', Filemanager);
                         });
 
@@ -910,14 +940,14 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
                         return;
                     }
 
-                    QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.paste" +
-                        '&pathFrom=' + encodeURIComponent(self.bufferFromPath) +
-                        '&pathTo=' + encodeURIComponent(Filemanager.data.path) +
-                        '&list=' + encodeURIComponent(JSON.stringify(self.buffer)) +
-                        "&scopeFrom=" + encodeURIComponent(self.bufferFromScope) +
-                        "&scopeTo=" + encodeURIComponent(Filemanager.data.scope) +
-                        "&cut=" + encodeURIComponent(self.bufferCut))
-                    ).done(function (response) {
+                    QuantumUtils.postTask('quantumviewfiles.paste', {
+                        pathFrom: self.bufferFromPath,
+                        pathTo: Filemanager.data.path,
+                        list: JSON.stringify(self.buffer),
+                        scopeFrom: self.bufferFromScope,
+                        scopeTo: Filemanager.data.scope,
+                        cut: self.bufferCut
+                    }).done(function (response) {
                         Filemanager.events.trigger('reloadPaths', Filemanager);
 
                         self.bufferCut = false;
@@ -950,10 +980,11 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
                         }
                     }
 
-                    QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.duplicate&path=" + encodeURIComponent(Filemanager.data.path)
-                        + '&scope=' + encodeURIComponent(Filemanager.data.scope)
-                        + '&list=' + JSON.stringify(objectsPush)
-                        + '&v=' + QuantumUtils.randomInteger(111111, 999999))).done(function (response) {
+                    QuantumUtils.postTask('quantumviewfiles.duplicate', {
+                        path: Filemanager.data.path,
+                        scope: Filemanager.data.scope,
+                        list: JSON.stringify(objectsPush)
+                    }).done(function (response) {
 
                         Filemanager.events.trigger('reloadPaths', Filemanager);
 
@@ -1034,7 +1065,12 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
 
                     if (self.objectSelect.classList.contains('file-item')) {
                         QuantumUtils.prompt(QuantumUtils.htmlspecialcharsDecode(QuantumviewfilesLang.fileName, 'ENT_QUOTES'), self.file.getAttribute('data-name'), function (result) {
-                            QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.renameFile&path=" + encodeURIComponent(Filemanager.data.path) + '&file=' + encodeURIComponent(self.file.getAttribute('data-file')) + '&name=' + encodeURIComponent(result) + '&scope=' + encodeURIComponent(Filemanager.data.scope) + '&v=' + QuantumUtils.randomInteger(111111, 999999))).done(function (response) {
+                            QuantumUtils.postTask('quantumviewfiles.renameFile', {
+                                path: Filemanager.data.path,
+                                file: self.file.getAttribute('data-file'),
+                                name: result,
+                                scope: Filemanager.data.scope
+                            }).done(function (response) {
                                 response = JSON.parse(response);
                                 if (response.status === undefined) {
                                     return;
@@ -1049,7 +1085,12 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
                         let name = self.directory.querySelector('.directory-name').innerHTML;
 
                         QuantumUtils.prompt(QuantumviewfilesLang.directoryName, name, function (result) {
-                            QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.renameDirectory&path=" + encodeURIComponent(Filemanager.data.path) + '&oldName=' + encodeURIComponent(name) + '&name=' + encodeURIComponent(result) + '&scope=' + encodeURIComponent(Filemanager.data.scope) + '&v=' + QuantumUtils.randomInteger(111111, 999999))).done(function (response) {
+                            QuantumUtils.postTask('quantumviewfiles.renameDirectory', {
+                                path: Filemanager.data.path,
+                                oldName: name,
+                                name: result,
+                                scope: Filemanager.data.scope
+                            }).done(function (response) {
                                 response = JSON.parse(response);
                                 if (response.status === undefined) {
                                     return;
@@ -1165,12 +1206,12 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
                                 }
                             }
 
-                            QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.createPreview" +
-                                '&list=' + encodeURIComponent(JSON.stringify(objectsPush)) +
-                                '&path=' + encodeURIComponent(Filemanager.data.path) +
-                                "&scope=" + encodeURIComponent(Filemanager.data.scope) +
-                                "&preview=" + encodeURIComponent(QuantumviewfilesPreviews[k].label))
-                            ).done(function (response) {
+                            QuantumUtils.postTask('quantumviewfiles.createPreview', {
+                                list: JSON.stringify(objectsPush),
+                                path: Filemanager.data.path,
+                                scope: Filemanager.data.scope,
+                                preview: QuantumviewfilesPreviews[k].label
+                            }).done(function (response) {
                                 if (parseInt(self.options.previewsfolder) && parseInt(self.options.previewsfolderopen)) {
                                     Filemanager.data.path += '/_thumb';
                                 }
@@ -1245,7 +1286,11 @@ window.Quantumviewfiles = function (Filemanager, ViewfilesElement, options) {
                             }
                         }
 
-                        QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.watermark&path=" + encodeURIComponent(Filemanager.data.path) + '&list=' + encodeURIComponent(JSON.stringify(files)) + "&scope=" + encodeURIComponent(Filemanager.data.scope))).done(function (response) {
+                        QuantumUtils.postTask('quantumviewfiles.watermark', {
+                            path: Filemanager.data.path,
+                            list: JSON.stringify(files),
+                            scope: Filemanager.data.scope
+                        }).done(function (response) {
                             Filemanager.events.trigger('reloadPaths', Filemanager);
                         });
 

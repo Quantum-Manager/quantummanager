@@ -12,8 +12,8 @@ namespace Joomla\Component\QuantumManager\Administrator\Extension;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Application\CMSApplicationInterface;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactory;
 use Joomla\Component\QuantumManager\Administrator\Helper\QuantummanagerHelper;
@@ -23,14 +23,14 @@ final class FrontMVCFactory extends MVCFactory
 {
 	public function createController($name, $prefix, array $config, CMSApplicationInterface $app, Input $input)
 	{
-		if (!(int) QuantummanagerHelper::getParamsComponentValue('front', 0))
-		{
-			throw new \InvalidArgumentException(Text::sprintf('JLIB_APPLICATION_ERROR_NOT_ACCESS'));
-		}
+		$user = $app->getIdentity();
 
-		if (Factory::getApplication()->getIdentity()->id === 0)
+		if (!(int) QuantummanagerHelper::getParamsComponentValue('front', 0)
+			|| $user->guest
+			|| (!$user->authorise('core.manage', 'com_quantummanager')
+				&& !$user->authorise('quantummanager.access.site', 'com_quantummanager')))
 		{
-			throw new \InvalidArgumentException(Text::sprintf('JLIB_APPLICATION_ERROR_NOT_ACCESS'));
+			throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 
 		$controller = parent::createController($name, $prefix, $config, $app, $input);

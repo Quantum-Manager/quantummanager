@@ -20,6 +20,7 @@ class QuantummanagerController extends BaseController
 
 	public function hideJedReview(): void
 	{
+		QuantummanagerHelper::requireWriteAccess('core.options');
 
 		if ((int) QuantummanagerHelper::getParamsComponentValue('reivew', 1))
 		{

@@ -924,7 +924,7 @@ class LocalFilesystem
 
 		$output = [];
 		$app    = Factory::getApplication();
-		$data   = $app->getInput()->getArray();
+		$data   = $app->getInput()->post->getArray();
 		$files  = $app->getInput()->files->getArray();
 		foreach ($files as $file)
 		{
@@ -1047,7 +1047,7 @@ class LocalFilesystem
 
 		$output         = [];
 		$app            = Factory::getApplication();
-		$data           = $app->getInput()->getArray();
+		$data           = $app->getInput()->post->getArray();
 		$file           = $app->getInput()->files->get('file', null, 'raw');
 		$contentcheck   = (int) QuantummanagerHelper::getParamsComponentValue('contentcheck', 1);
 		$optionsForSafe = [
@@ -1328,6 +1328,8 @@ class LocalFilesystem
 
 	public static function createPreview(string $path, string $scope, array $list, string $previewTitle): string
 	{
+		QuantummanagerHelper::requirePermission('core.edit');
+
 		foreach ($list as $file)
 		{
 			QuantummanagerHelper::checkFileName($file);
@@ -1416,6 +1418,8 @@ class LocalFilesystem
 
 	public static function renameFile(string $path, string $scope, string $file, string $name = ''): string
 	{
+		QuantummanagerHelper::requirePermission('core.edit');
+
 		QuantummanagerHelper::checkFileName($file);
 		QuantummanagerHelper::checkFileName($name);
 
@@ -1427,17 +1431,15 @@ class LocalFilesystem
 			'status' => 'fail'
 		];
 
-		QuantummanagerHelper::checkFileName($file, JPATH_ROOT . DIRECTORY_SEPARATOR . $path);
-		QuantummanagerHelper::checkFileName($nameSafe . '.' . $exs, JPATH_ROOT . DIRECTORY_SEPARATOR . $path);
-
-		if (!in_array($exs, QuantummanagerHelper::$forbiddenExtensions) && file_exists(JPATH_ROOT . DIRECTORY_SEPARATOR . $path . DIRECTORY_SEPARATOR . $file))
+		$directory = JPATH_ROOT . DIRECTORY_SEPARATOR . $path;
+		if (in_array($exs, QuantummanagerHelper::$forbiddenExtensions) || !is_file($directory . DIRECTORY_SEPARATOR . $file))
 		{
-			if (rename(JPATH_ROOT . DIRECTORY_SEPARATOR . $path . DIRECTORY_SEPARATOR . $file, JPATH_ROOT . DIRECTORY_SEPARATOR . $path . DIRECTORY_SEPARATOR . $nameSafe . '.' . $exs))
-			{
-				$output = [
-					'status' => 'ok'
-				];
-			}
+			return json_encode($output);
+		}
+
+		if (self::renameEntry($directory, $file, $nameSafe . '.' . $exs))
+		{
+			$output['status'] = 'ok';
 		}
 
 		return json_encode($output);
@@ -1445,6 +1447,8 @@ class LocalFilesystem
 
 	public static function renameDirectory(string $path, string $scope, string $oldName, string $name = ''): string
 	{
+		QuantummanagerHelper::requirePermission('core.edit');
+
 		QuantummanagerHelper::checkFileName($oldName);
 		QuantummanagerHelper::checkFileName($name);
 
@@ -1464,17 +1468,33 @@ class LocalFilesystem
 			$nameSafe = preg_replace("#[\"\'\%\<\>]#", '', strip_tags($name));
 		}
 
-		QuantummanagerHelper::checkFileName($oldName, JPATH_ROOT . DIRECTORY_SEPARATOR . $path);
-		QuantummanagerHelper::checkFileName($nameSafe, JPATH_ROOT . DIRECTORY_SEPARATOR . $path);
-
-		if (rename(JPATH_ROOT . DIRECTORY_SEPARATOR . $path . DIRECTORY_SEPARATOR . $oldName, JPATH_ROOT . DIRECTORY_SEPARATOR . $path . DIRECTORY_SEPARATOR . $nameSafe))
+		$directory = JPATH_ROOT . DIRECTORY_SEPARATOR . $path;
+		if (!is_dir($directory . DIRECTORY_SEPARATOR . $oldName))
 		{
-			$output = [
-				'status' => 'ok'
-			];
+			return json_encode($output);
+		}
+
+		if (self::renameEntry($directory, $oldName, $nameSafe))
+		{
+			$output['status'] = 'ok';
 		}
 
 		return json_encode($output);
+	}
+
+	private static function renameEntry(string $directory, string $source, string $target): bool
+	{
+		QuantummanagerHelper::checkFileName($source, $directory);
+		QuantummanagerHelper::checkFileName($target, $directory);
+
+		$destination = $directory . DIRECTORY_SEPARATOR . $target;
+
+		if (file_exists($destination) || is_link($destination))
+		{
+			return false;
+		}
+
+		return rename($directory . DIRECTORY_SEPARATOR . $source, $destination);
 	}
 
 	public static function getImageForCrop(string $path, string $scope, string $file): string
@@ -1515,6 +1535,8 @@ class LocalFilesystem
 
 	public static function setWatermark(string $path, string $scope, array $list): void
 	{
+		QuantummanagerHelper::requirePermission('core.edit');
+
 		foreach ($list as $file)
 		{
 			QuantummanagerHelper::checkFileName($file);

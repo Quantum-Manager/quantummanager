@@ -98,6 +98,9 @@ class QuantummanagerLibsHelper
 
 	public static function utils(): void
 	{
+		Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('core');
+		HTMLHelper::_('form.csrf');
+
 		HTMLHelper::_('script', 'com_quantummanager/utils.js', [
 			'version'  => filemtime(__FILE__),
 			'relative' => true

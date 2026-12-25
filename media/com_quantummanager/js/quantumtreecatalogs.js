@@ -265,7 +265,11 @@ window.Quantumtreecatalogs = function(Filemanager, QuantumTreeCatalogsElement, o
                                 let pathDelete = Filemanager.data.path.split('/');
                                 pathDelete.pop();
                                 files.push(selfThis.closest('li').querySelector('.tree-path').innerHTML);
-                                QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.delete&path=" + encodeURIComponent(pathDelete.join('/')) + '&list=' + encodeURIComponent(JSON.stringify(files)) + '&scope=' + encodeURIComponent(Filemanager.data.scope))).done(function (response) {
+                                QuantumUtils.postTask('quantumviewfiles.delete', {
+                                    path: pathDelete.join('/'),
+                                    list: JSON.stringify(files),
+                                    scope: Filemanager.data.scope
+                                }).done(function (response) {
                                     Filemanager.data.path = pathDelete.join('/');
 
                                     if(localStorage !== undefined) {
@@ -286,7 +290,12 @@ window.Quantumtreecatalogs = function(Filemanager, QuantumTreeCatalogsElement, o
                             pathEdit = pathEdit.join('/');
 
                             QuantumUtils.prompt(QuantumtreecatalogsLang.directoryName, name , function (result) {
-                                QuantumUtils.ajaxGet(QuantumUtils.getFullUrl("index.php?option=com_quantummanager&task=quantumviewfiles.renameDirectory&path=" + encodeURIComponent(pathEdit) + '&oldName=' + encodeURIComponent(name) + '&name='+ encodeURIComponent(result) + '&scope=' + encodeURIComponent(Filemanager.data.scope) + '&v=' + QuantumUtils.randomInteger(111111, 999999))).done(function (response) {
+                                QuantumUtils.postTask('quantumviewfiles.renameDirectory', {
+                                    path: pathEdit,
+                                    oldName: name,
+                                    name: result,
+                                    scope: Filemanager.data.scope
+                                }).done(function (response) {
                                     response = JSON.parse(response);
                                     if(response.status === undefined) {
                                         return;

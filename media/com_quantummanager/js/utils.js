@@ -95,20 +95,28 @@ window.QuantumUtils = {
     },
 
 
-    ajaxPost: function (url, data) {
-        let self = this,
-            request = new XMLHttpRequest(),
-            formData = new FormData();
+    postTask: function (task, data = {}) {
+        const url = this.getFullUrl('index.php?option=com_quantummanager&task=' + encodeURIComponent(task));
+        return this.ajaxPost(url, data);
+    },
 
-        if (data !== undefined && data !== null) {
-            for (let key in data) {
-                formData.append(key, data[key]);
-            }
+
+    taskFormData: function (data) {
+        const formData = new FormData();
+        for (const [key, value] of Object.entries(data)) {
+            formData.append(key, value);
         }
+        formData.set(Joomla.getOptions('csrf.token'), '1');
+        return formData;
+    },
 
+
+    ajaxPost: function (url, data) {
+        const request = new XMLHttpRequest();
+        const formData = this.taskFormData(data || {});
 
         request.open('POST', url);
-        let ajax = self.ajaxRequest(request, false);
+        const ajax = this.ajaxRequest(request, false);
         request.send(formData);
 
         return ajax
@@ -173,17 +181,17 @@ window.QuantumUtils = {
     /**
      *
      * @param url
-     * @param dataGET
+     * @param data
      * @param blob
      * @param headers
      * @param callbackSuccess
      * @param callbackFail
      */
-    ajaxFile: function (url, dataGET, blob, headers, callbackSuccess, callbackFail) {
+    ajaxFile: function (url, data, blob, headers, callbackSuccess, callbackFail) {
         let xhr = new XMLHttpRequest();
-        let formData = new FormData();
+        const formData = this.taskFormData(data);
         formData.append("file", blob);
-        xhr.open('POST', url + '?' + this.serialize(dataGET), true);
+        xhr.open('POST', url, true);
         xhr.onreadystatechange = function () {
             if (xhr.readyState == 4 && xhr.status == 200) {
                 if (callbackSuccess !== null) {
