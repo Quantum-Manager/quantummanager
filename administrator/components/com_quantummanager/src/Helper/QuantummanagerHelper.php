@@ -20,6 +20,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\CMS\Session\Session;
 use Joomla\CMS\Table\Extension;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\WebAsset\WebAssetManager;
@@ -170,6 +171,32 @@ class QuantummanagerHelper
 		catch (Exception $e)
 		{
 			echo $e->getMessage();
+		}
+	}
+
+	public static function requireWriteAccess(string $action): void
+	{
+		$app = Factory::getApplication();
+
+		if ($app->getInput()->getMethod() !== 'POST')
+		{
+			$app->setHeader('Allow', 'POST', true);
+			throw new \RuntimeException('Method not allowed.', 405);
+		}
+
+		if (!Session::checkToken('post'))
+		{
+			throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
+		}
+
+		self::requirePermission($action);
+	}
+
+	public static function requirePermission(string $action): void
+	{
+		if (!Factory::getApplication()->getIdentity()->authorise($action, 'com_quantummanager'))
+		{
+			throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 	}
 

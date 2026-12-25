@@ -106,7 +106,7 @@ class QuantumviewfilesField extends QuantumbaseField
 			]);
 
 			HTMLHelper::_('script', 'com_quantummanager/quantumviewfiles.js', [
-				'version'  => filemtime(__FILE__),
+				'version'  => filemtime(JPATH_ROOT . '/media/com_quantummanager/js/quantumviewfiles.js'),
 				'relative' => true
 			]);
 

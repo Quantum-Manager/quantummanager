@@ -54,6 +54,7 @@ class QuantumcropperjsController extends BaseController
 
 	public function save(): void
 	{
+		QuantummanagerHelper::requireWriteAccess('core.edit');
 
 		echo LocalFilesystem::converterSave();
 

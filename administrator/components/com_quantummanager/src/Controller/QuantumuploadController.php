@@ -39,7 +39,9 @@ class QuantumuploadController extends BaseController
 
 	public function upload(): void
 	{
-		$data = $this->app->input->getArray();
+		QuantummanagerHelper::requireWriteAccess('core.create');
+
+		$data = $this->app->getInput()->post->getArray();
 
 		if (!isset($data['path'], $data['scope']))
 		{
